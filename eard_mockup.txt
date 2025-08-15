@@ -1,0 +1,140 @@
+Salt Rock Productions - Entity Attribute Relationship Diagram (EARD)
+===================================================================
+
+ENTITIES AND ATTRIBUTES:
+------------------------
+
+[Genre]
+  PK: GenreID INT
+  GenreName VARCHAR(40)
+
+[Venue]
+  PK: VenueID INT
+  VenueName VARCHAR(30)
+  VenueOwner VARCHAR(50)
+  VenuePostcode VARCHAR(10)
+  MaxGigCost DECIMAL(10,2)
+  MaxGigLength INT
+
+[Act]
+  PK: ActID INT
+  ActName VARCHAR(50)
+  ActBio TEXT
+  GigRateperhr DECIMAL(10,2)
+
+[Member]
+  PK: MemberID INT
+  MemberName VARCHAR(40)
+
+[Song]
+  PK: SongID INT
+  SongTitle VARCHAR(75)
+  SongLength TIME
+  SongYear INT
+  SongLyrics TEXT
+  NumPlays INT
+  FK: ActID INT (references Act.ActID)
+
+[User]
+  PK: UserID INT
+  Username VARCHAR(50)
+  Email VARCHAR(100)
+  Password VARCHAR(255)
+
+[Playlist]
+  PK: PlaylistID INT
+  PlaylistName VARCHAR(50)
+  FK: UserID INT (references User.UserID)
+
+ASSOCIATIVE ENTITIES (MANY-TO-MANY RELATIONSHIPS):
+-------------------------------------------------
+
+[Act_Member] (Acts and their Members)
+  PK,FK: ActID INT (references Act.ActID)
+  PK,FK: MemberID INT (references Member.MemberID)
+
+[Act_Genre] (Acts and their Genres)
+  PK,FK: ActID INT (references Act.ActID)
+  PK,FK: GenreID INT (references Genre.GenreID)
+
+[Song_Genre] (Songs and their Genres)
+  PK,FK: SongID INT (references Song.SongID)
+  PK,FK: GenreID INT (references Genre.GenreID)
+
+[User_Genre] (Users and Genres they like)
+  PK,FK: UserID INT (references User.UserID)
+  PK,FK: GenreID INT (references Genre.GenreID)
+
+[Venue_Genre] (Venues and Genres they accept)
+  PK,FK: VenueID INT (references Venue.VenueID)
+  PK,FK: GenreID INT (references Genre.GenreID)
+
+[Playlist_Song] (Songs in Playlists)
+  PK,FK: PlaylistID INT (references Playlist.PlaylistID)
+  PK,FK: SongID INT (references Song.SongID)
+
+[Gig_booking] (Acts booked at Venues)
+  PK,FK: Act_ActID INT (references Act.ActID)
+  PK,FK: venue_VenueID INT (references Venue.VenueID)
+  PK: StartTime DATETIME
+  EndTime DATETIME
+
+RELATIONSHIPS:
+-------------
+
+1. Act (1) --- (N) Song
+   "An Act has many Songs"
+
+2. User (1) --- (1) Playlist
+   "A User has one Playlist"
+
+3. Act (M) --- (N) Member (via Act_Member)
+   "Acts have multiple Members, Members can be in multiple Acts"
+
+4. Act (M) --- (N) Genre (via Act_Genre)
+   "Acts make music in multiple Genres, Genres include multiple Acts"
+
+5. Song (M) --- (N) Genre (via Song_Genre)
+   "Songs can have multiple Genres, Genres include multiple Songs"
+
+6. User (M) --- (N) Genre (via User_Genre)
+   "Users like multiple Genres, Genres are liked by multiple Users"
+
+7. Venue (M) --- (N) Genre (via Venue_Genre)
+   "Venues accept multiple Genres, Genres are accepted at multiple Venues"
+
+8. Playlist (M) --- (N) Song (via Playlist_Song)
+   "Playlists include multiple Songs, Songs can be in multiple Playlists"
+
+9. Act (M) --- (N) Venue (via Gig_booking)
+   "Acts perform at multiple Venues, Venues host multiple Acts"
+
+BUSINESS RULES ENFORCED IN THE DIAGRAM:
+--------------------------------------
+
+1. A User will be interested in different genres of music and will have a single Playlist of songs.
+   - Represented by: User (1)---(1) Playlist and User (M)---(N) Genre
+
+2. Acts (bands or solo) will make music across one or more genres.
+   - Represented by: Act (M)---(N) Genre
+
+3. Act Members need to be associated with Acts (one Member if solo).
+   - Represented by: Act (M)---(N) Member
+
+4. Acts have at least one Song, and normally many songs.
+   - Represented by: Act (1)---(N) Song
+
+5. Venues will book gigs from acts, but only acts that meet their chosen musical genres.
+   - Represented by: Act (M)---(N) Venue (via Gig_booking) and Venue (M)---(N) Genre
+
+6. Each Act has an hourly gig rate in £ Sterling.
+   - Represented by: GigRateperhr attribute in Act entity
+
+7. Songs are connected to Acts, and also Genres. Songs have length, year, lyrics and plays.
+   - Represented by: Song linked to Act and Song (M)---(N) Genre plus attributes
+
+8. Songs can have one or many Genres.
+   - Represented by: Song (M)---(N) Genre
+
+9. Users can like zero or many Genres.
+   - Represented by: User (M)---(N) Genre 

@@ -1,0 +1,135 @@
+# Salt Rock EARD Completion Instructions
+
+## Step 1: Expand Existing Entities
+
+### Act Table
+- Add these rows to the Act table:
+  - ActBio TEXT
+  - GigRateperhr DECIMAL(10,2)
+
+### Venue Table
+- Add these rows to the Venue table:
+  - VenueOwner VARCHAR(50) 
+  - VenuePostcode VARCHAR(10)
+  - MaxGigCost DECIMAL(10,2)
+  - MaxGigLength INT
+
+### Song Table
+- Add these rows to the Song table:
+  - SongLength TIME
+  - SongYear INT
+  - SongLyrics TEXT
+  - NumPlays INT DEFAULT 0
+  - FK: ActID INT (references Act)
+
+### User Table
+- Add these rows to the User table:
+  - Email VARCHAR(100)
+  - Password VARCHAR(255)
+
+## Step 2: Create New Entities
+
+### Playlist Table
+- Create a new table entity called "Playlist" with these attributes:
+  - PK: PlaylistID INT
+  - PlaylistName VARCHAR(50)
+  - FK: UserID INT (references User)
+
+### Act_Member Table (Junction Table)
+- Create a new table entity called "Act_Member" with these attributes:
+  - PK,FK: ActID INT (references Act)
+  - PK,FK: MemberID INT (references Member)
+
+### Act_Genre Table (Junction Table)
+- Create a new table entity called "Act_Genre" with these attributes:
+  - PK,FK: ActID INT (references Act)
+  - PK,FK: GenreID INT (references Genre)
+
+### Song_Genre Table (Junction Table)
+- Create a new table entity called "Song_Genre" with these attributes:
+  - PK,FK: SongID INT (references Song)
+  - PK,FK: GenreID INT (references Genre) 
+
+### User_Genre Table (Junction Table)
+- Create a new table entity called "User_Genre" with these attributes:
+  - PK,FK: UserID INT (references User)
+  - PK,FK: GenreID INT (references Genre)
+
+### Venue_Genre Table (Junction Table)
+- Create a new table entity called "Venue_Genre" with these attributes:
+  - PK,FK: VenueID INT (references Venue)
+  - PK,FK: GenreID INT (references Genre)
+
+### Playlist_Song Table (Junction Table)
+- Create a new table entity called "Playlist_Song" with these attributes:
+  - PK,FK: PlaylistID INT (references Playlist)
+  - PK,FK: SongID INT (references Song)
+
+### Gig_booking Table (Junction Table)
+- Create a new table entity called "Gig_booking" with these attributes:
+  - PK,FK: Act_ActID INT (references Act)
+  - PK,FK: venue_VenueID INT (references Venue)
+  - PK: StartTime DATETIME
+  - EndTime DATETIME
+
+## Step 3: Add Relationships (Using Crow's Foot Notation)
+
+1. Connect Act to Song: One-to-Many relationship (1:N)
+   - Act (1) connects to Song (N)
+   - This shows "An Act has many Songs"
+
+2. Connect User to Playlist: One-to-One relationship (1:1)
+   - User (1) connects to Playlist (1) 
+   - This shows "A User has one Playlist"
+
+3. Connect Act_Member (Junction Table):
+   - Connect Act to Act_Member: One-to-Many (1:N)
+   - Connect Member to Act_Member: One-to-Many (1:N)
+   - This creates a Many-to-Many relationship between Act and Member
+
+4. Connect Act_Genre (Junction Table):
+   - Connect Act to Act_Genre: One-to-Many (1:N)
+   - Connect Genre to Act_Genre: One-to-Many (1:N)
+   - This creates a Many-to-Many relationship between Act and Genre
+
+5. Connect Song_Genre (Junction Table):
+   - Connect Song to Song_Genre: One-to-Many (1:N)
+   - Connect Genre to Song_Genre: One-to-Many (1:N)
+   - This creates a Many-to-Many relationship between Song and Genre
+
+6. Connect User_Genre (Junction Table):
+   - Connect User to User_Genre: One-to-Many (1:N)
+   - Connect Genre to User_Genre: One-to-Many (1:N)
+   - This creates a Many-to-Many relationship between User and Genre
+
+7. Connect Venue_Genre (Junction Table):
+   - Connect Venue to Venue_Genre: One-to-Many (1:N)
+   - Connect Genre to Venue_Genre: One-to-Many (1:N)
+   - This creates a Many-to-Many relationship between Venue and Genre
+
+8. Connect Playlist_Song (Junction Table):
+   - Connect Playlist to Playlist_Song: One-to-Many (1:N)
+   - Connect Song to Playlist_Song: One-to-Many (1:N)
+   - This creates a Many-to-Many relationship between Playlist and Song
+
+9. Connect Gig_booking (Junction Table):
+   - Connect Act to Gig_booking: One-to-Many (1:N)
+   - Connect Venue to Gig_booking: One-to-Many (1:N)
+   - This creates a Many-to-Many relationship between Act and Venue
+
+## Step 4: Add Text Box with Business Rules
+
+Add a text box to your diagram containing these key business rules:
+
+```
+Business Rules:
+1. A User will be interested in different genres of music and will have a single Playlist of songs.
+2. Acts (bands or solo) will make music across one or more genres.
+3. Act Members need to be associated with Acts (one Member if solo).
+4. Acts have at least one Song, and normally many songs.
+5. Venues will book gigs directly from acts, but only acts that meet their chosen musical genres.
+6. Each Act has an hourly gig rate in £ Sterling.
+7. Songs are connected to Acts, and also Genres. Songs have length, year, lyrics and plays.
+8. Songs can have one or many Genres.
+9. Users can like zero or many Genres.
+``` 
